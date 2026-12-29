@@ -217,7 +217,37 @@ Lead 组件会生成一段带有左侧边框的引导文字，适合用来引入
 
 现在，[R-Markdown](https://robocopmao.github.io/r-markdown "R-Markdown是一款开源免费公众号扩展排版编辑器") 已在GitHub开源。
 
-<p-title num="08" title="写在最后" subtitle="CONCLUSION · 结尾互动" level="1"></p-title>
+<p-title num="08" title="gzh-design P0 可配置组件" subtitle="CONFIGURABLE · 话术/代码/金句/避坑" level="1"></p-title>
+
+<sec-tag variant="pill" badge="NEW 01" title="Prompt / 话术卡片（固定顶栏 + 滚动正文）"></sec-tag>
+
+<prompt variant="light-mac" title="校招谈薪话术示例" max-height="160px">
+**反面示例**：我期望 8k。
+
+**推荐示例**：我了解到岗位薪资范围是 6k–8k。结合我之前做的自动化测试项目成绩，我希望争取到 **8k**；如果现金空间有限，也想了解下转正调薪或绩效激励机制，方便我在本周五前确认。
+</prompt>
+
+<sec-tag variant="num" badge="02" title="增强代码块（浅色 Mac 顶栏 + 自动换行 + 限高）"></sec-tag>
+
+<code-block theme="light-mac" lang="javascript" title="salary-calc.js" wrap="true" max-height="180px">
+function formatOffer(base, months = 14) {
+  const total = base * months
+  return \`预计年包：\${total / 1000}k（\${base} × \${months} 薪）\`
+}
+console.log(formatOffer(8000, 14))
+</code-block>
+
+<quote-card variant="opening-glow" label="KEY TAKEAWAY" author="职场沟通系列">
+谈判不是报一个数字然后等判决，而是用**事实锚点**把对话拉回共同解决问题的频道。
+</quote-card>
+
+<tip-card variant="pitfall" label="避坑提醒">
+不要在没问清薪资构成之前，只抛一个没有解释的最高数字。
+</tip-card>
+
+<placeholder type="image" title="待补手机端预览截图" desc="草稿阶段占位框，发布前替换为真实图片"></placeholder>
+
+<p-title num="09" title="写在最后" subtitle="CONCLUSION · 结尾互动" level="1"></p-title>
 
 所有组件都支持公众号无损复制，您可以根据需要自由组合。
 

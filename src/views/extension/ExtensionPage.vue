@@ -72,6 +72,14 @@ const componentCategoryMap: Record<string, string> = {
   Engage_DA02: 'interactive',
   Img_DA01: 'image',
   Mermaid_DA01: 'other',
+  Prompt_CA01: 'content',
+  CodeBlock_CA01: 'content',
+  QuoteCard_CA01: 'content',
+  SecTag_CA01: 'title',
+  TipCard_CA01: 'content',
+  Placeholder_CA01: 'image',
+  Stack_DA01: 'layout',
+  Positioned_DA01: 'layout',
 }
 
 const filteredComponents = computed(() => {

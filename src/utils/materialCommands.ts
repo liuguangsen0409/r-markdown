@@ -55,6 +55,12 @@ export const MATERIAL_COMMANDS: MaterialCommand[] = [
   { tag: 'cta', name: '行动号召', hint: '带按钮的卡片' },
   { tag: 'engage', name: '底部引导', hint: '文末谢谢读者' },
   { tag: 'badges', name: '标签组', hint: '关键词小标签' },
+  { tag: 'prompt', name: 'Prompt 卡片', hint: '话术/提示词可滚动' },
+  { tag: 'code-block', name: '增强代码块', hint: '浅/深 Mac 顶栏限高' },
+  { tag: 'quote-card', name: '金句卡片', hint: '5 种引言排版变体' },
+  { tag: 'sec-tag', name: '小节标牌', hint: 'bar/pill/num/step' },
+  { tag: 'tip-card', name: '提示避坑卡', hint: '提示/避坑/警告' },
+  { tag: 'placeholder', name: '素材占位框', hint: '待补图/视频/图表' },
   // 媒体与数据
   { tag: 'img', name: '图片', hint: '带宽高圆角' },
   { tag: 'slider', name: '轮播图', hint: '多张横滑' },

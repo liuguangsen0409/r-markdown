@@ -554,3 +554,90 @@ const count = ref(0)
 | `<img>` | 自定义图片 | — |
 | `<table>` | 表格扩展 | 单元格合并、斑马纹、滚动 |
 | `<badges>` | 彩色标签 | 4 种预设色调、渐变背景 |
+| `<prompt>` | Prompt / 话术卡片 | light-mac / dark-mac / light-bar / inline-prompt / inline-cmd |
+| `<code-block>` | 增强代码块 | dark-mac / light-mac / light-bar，支持换行与限高 |
+| `<quote-card>` | 金句 / 引言卡片 | bar / opening-glow / opening-line / zen-serif / aside |
+| `<sec-tag>` | 小节标牌 | bar / pill / num / step |
+| `<tip-card>` | 提示 / 避坑卡片 | badge / pitfall / warning / minimal |
+| `<placeholder>` | 素材占位框 | image / video / chart / file |
+
+---
+
+## 十一、gzh-design P0 可配置组件
+
+> 新增的 6 个组件均支持通过标签属性直接配置样式与高度，导出为纯内联样式、无 `<div>`、无 CSS 变量的公众号安全 HTML。
+
+### `<prompt>` — Prompt / 话术卡片
+
+| 属性 | 类型 | 默认值 | 可选值/说明 |
+|------|------|--------|-------------|
+| `variant` | string | `light-mac` | `light-mac` / `dark-mac` / `light-bar` / `inline-prompt` / `inline-cmd` |
+| `title` | string | `PROMPT` | 顶栏右侧标题（`inline-cmd` 默认 `CMD`） |
+| `max-height` | string | `180px` | 正文滚动区最大高度；顶栏固定不滚，填 `none` 不限高 |
+| `color` | string | `""` | 覆盖主题强调色 |
+
+```markdown
+<prompt variant="light-mac" title="校招谈薪话术对比" max-height="180px">
+**反面示例**：我期望 8k。
+
+**推荐示例**：我了解到岗位薪资范围是 6k–8k，结合我的项目经验希望能争取到 **8k**。
+</prompt>
+```
+
+---
+
+### `<code-block>` — 增强代码块
+
+| 属性 | 类型 | 默认值 | 可选值/说明 |
+|------|------|--------|-------------|
+| `theme` | string | `dark-mac` | `dark-mac` / `light-mac` / `light-bar` |
+| `lang` | string | `javascript` | highlight.js 语言名 |
+| `title` | string | `""` | 顶栏右侧标题（留空显示语言名） |
+| `wrap` | string | `true` | `true`（自动换行）/ `false`（横向滚动） |
+| `max-height` | string | `""` | 最大高度，如 `240px`，超出竖向滚动 |
+| `color` | string | `""` | `light-bar` 风格左边框色 |
+
+> 原生围栏代码块也支持在语言名后直接附带以上参数，例如：```` ```js theme="light-mac" wrap="true" max-height="220px" title="demo.js" ````。
+
+---
+
+### `<quote-card>` — 金句 / 引言卡片
+
+| 属性 | 类型 | 默认值 | 可选值/说明 |
+|------|------|--------|-------------|
+| `variant` | string | `bar` | `bar` / `opening-glow` / `opening-line` / `zen-serif` / `aside` |
+| `label` | string | `QUOTE` | 顶部小标签 |
+| `author` | string | `""` | 来源/作者署名 |
+| `color` | string | `""` | 主题强调色 |
+
+---
+
+### `<sec-tag>` — 小节标牌
+
+| 属性 | 类型 | 默认值 | 可选值/说明 |
+|------|------|--------|-------------|
+| `variant` | string | `bar` | `bar` / `pill` / `num` / `step` |
+| `badge` | string | `01` | 编号或短徽章文字 |
+| `title` | string | `""` | 标题文字（优先于 body） |
+| `color` | string | `""` | 主题强调色 |
+
+---
+
+### `<tip-card>` — 提示 / 避坑卡片
+
+| 属性 | 类型 | 默认值 | 可选值/说明 |
+|------|------|--------|-------------|
+| `variant` | string | `badge` | `badge` / `pitfall` / `warning` / `minimal` |
+| `label` | string | 按变体 | 徽章标题（默认：提示 / 避坑提醒 / 注意 / 小贴士） |
+| `color` | string | `""` | 自定义强调色 |
+
+---
+
+### `<placeholder>` — 素材占位框
+
+| 属性 | 类型 | 默认值 | 可选值/说明 |
+|------|------|--------|-------------|
+| `type` | string | `image` | `image` / `video` / `chart` / `file` |
+| `title` | string | `待补素材` | 占位标题 |
+| `desc` | string | `""` | 说明文字（优先于 body） |
+| `color` | string | `""` | 主题强调色 |

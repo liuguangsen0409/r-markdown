@@ -102,7 +102,13 @@
 | `<positioned>`   | 定位层                | 仅可在 `<stack>` 内使用                           |
 | `<text>`         | 文本样式              | 行内文本样式容器                                  |
 | `<html>`         | HTML                  | 直通 HTML 片段                                    |
-| ` ``` `          | 代码块                | 语言头显示代码图标与语言名                        |
+| `<prompt>`       | Prompt / 话术卡片     | 浅/深 Mac 固定顶栏 + 可滚动正文（gzh-design P0）  |
+| `<code-block>`   | 增强代码块            | 深/浅 Mac 顶栏、自动换行与限高滚动                |
+| `<quote-card>`   | 金句 / 引言卡片       | 5 种变体（bar / opening-glow / zen-serif 等）     |
+| `<sec-tag>`      | 小节标牌              | 4 种变体（bar / pill / num / step）               |
+| `<tip-card>`     | 提示 / 避坑卡片       | badge / pitfall / warning / minimal               |
+| `<placeholder>`  | 素材占位框            | image / video / chart / file 草稿占位             |
+| ` ``` `          | 代码块                | 支持 `wrap`、`max-height`、`theme`、`title` 参数  |
 | `> [TIP]`        | 提示框                | 支持 TIP / NOTE / WARNING / CAUTION / IMPORTANT   |
 
 ## 🚀 快速开始
@@ -236,7 +242,7 @@ r-markdown/
 │   │   └── ai/                    # AI 能力用的技能/规范文本（与对应 skill 同源，手动同步）
 │   │       ├── r-markdown-formatter/  # AI 排版用的组件规范（format-spec.md）
 │   │       └── khazix/                # AI 写作用的内置技能（SKILL.md + references/）
-│   ├── extension/            # 排版组件库（git 子模块，闭源）
+│   ├── extension/            # 排版组件库（开源实现 + gzh-design P0 可配置组件）
 │   ├── extension-stubs/      # 排版组件空桩（fallback）
 │   ├── router/               # 路由
 │   ├── services/             # 业务服务层

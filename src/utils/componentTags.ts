@@ -42,6 +42,12 @@ export const COMPONENT_TAGS = [
   'table',
   'chart',
   'svg',
+  'prompt',
+  'code-block',
+  'quote-card',
+  'sec-tag',
+  'tip-card',
+  'placeholder',
 ]
 
 /**
@@ -73,7 +79,13 @@ export const BLOCK_COMPONENT_TAGS = [
   'engage',
   'table',
   'chart',
+  'prompt',
+  'code-block',
+  'quote-card',
+  'sec-tag',
+  'tip-card',
+  'placeholder',
 ]
 
 /** 原样透传块：开闭标签之间的内容不做任何改动（内部是代码或用户手写 HTML） */
-export const VERBATIM_TAGS = ['html', 'mermaid', 'svg']
+export const VERBATIM_TAGS = ['html', 'mermaid', 'svg', 'code-block']

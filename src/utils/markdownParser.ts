@@ -9,6 +9,7 @@ import {
   isFenceClose,
   type Alignment,
 } from './helpers'
+import { COMPONENT_TAGS } from './componentTags'
 import {
   HEADING_LEVEL_MAX,
   HEADING_LEVEL_MIN,
@@ -45,6 +46,12 @@ import { Text_DA01 } from '@/extension/Text_DA01'
 import { Html_DA01 } from '@/extension/Html_DA01'
 import { Stack_DA01 } from '@/extension/Stack_DA01'
 import { Positioned_DA01 } from '@/extension/Positioned_DA01'
+import { Prompt_CA01 } from '@/extension/Prompt_CA01'
+import { CodeBlock_CA01 } from '@/extension/CodeBlock_CA01'
+import { QuoteCard_CA01 } from '@/extension/QuoteCard_CA01'
+import { SecTag_CA01 } from '@/extension/SecTag_CA01'
+import { TipCard_CA01 } from '@/extension/TipCard_CA01'
+import { Placeholder_CA01 } from '@/extension/Placeholder_CA01'
 
 // 语法高亮配色（one-dark 风，配深色代码块底）。把 highlight.js 的 class 转成内联颜色，
 // 这样预览和粘贴到公众号都能直接显示（不依赖外部样式表）。
@@ -222,45 +229,7 @@ export interface ParagraphStyle {
   indent: string
 }
 
-/**
- * 参与「行首锚定」判断的组件标签名。
- *
- * 解析器主循环和各组件收 body 的循环大量使用列 0 锚定正则（`/^<steps\b/`、
- * `/^<\/steps>/`），这些标签名必须和那些正则一一对应，漏一个就等于没修。
- */
-const COMPONENT_TAGS = [
-  'container',
-  'row',
-  'column',
-  'text',
-  'html',
-  'stack',
-  'positioned',
-  'steps',
-  'statement',
-  'badges',
-  'lead',
-  'breaking',
-  'cta',
-  'compare',
-  'left',
-  'right',
-  'reading-path',
-  'title',
-  'p-title',
-  'case-flow',
-  'timeline',
-  'slider',
-  'slide',
-  'item',
-  'engage',
-  'mermaid',
-  'table',
-  'chart',
-  'svg',
-]
-
-/** 行首（允许前导空白）就是一个组件开/闭标签 */
+/** 行首（允许前导空白）就是一个组件开/闭标签（唯一清单来自 ./componentTags） */
 const COMPONENT_TAG_LINE_RE = new RegExp(`^[ \\t]+(?:<\\/?)(?:${COMPONENT_TAGS.join('|')})\\b`)
 
 /**
@@ -562,6 +531,10 @@ export function parseMarkdown(
     if (gt < 0) return null
 
     const attrsStr = text.slice(first.indexOf('<') + 1 + tagName.length, gt)
+    // ①½ 自闭合：<tag ... />
+    if (/\/\s*$/.test(attrsStr)) {
+      return { attrsStr: attrsStr.replace(/\/\s*$/, ''), bodyText: '', next: j + 1 }
+    }
     const restAfterOpen = text.slice(gt + 1)
     const closeTag = `</${tagName}>`
     const openTagRe = new RegExp(`<${tagName}\\b`, 'g')
@@ -817,6 +790,87 @@ export function parseMarkdown(
       const r = parseColumnTag(i)
       html += withSourceLine(columnStartLine, r.html)
       i = r.next
+      continue
+    }
+
+    // <prompt> — Prompt / 话术卡片（gzh-design P0）
+    if (/^<prompt\b/.test(line)) {
+      const span = parseTagSpan(i, 'prompt')
+      if (span) {
+        html += withSourceLine(i, Prompt_CA01.render(parseAttrs(span.attrsStr), span.bodyText, t))
+        i = span.next
+      } else {
+        i++
+      }
+      continue
+    }
+
+    // <code-block> — 增强代码块（gzh-design P0，内部原样保留）
+    if (/^<code-block\b/.test(line)) {
+      const span = parseTagSpan(i, 'code-block')
+      if (span) {
+        html += withSourceLine(
+          i,
+          CodeBlock_CA01.render(parseAttrs(span.attrsStr), span.bodyText, t),
+        )
+        i = span.next
+      } else {
+        i++
+      }
+      continue
+    }
+
+    // <quote-card> — 金句 / 引言卡片（gzh-design P0）
+    if (/^<quote-card\b/.test(line)) {
+      const span = parseTagSpan(i, 'quote-card')
+      if (span) {
+        html += withSourceLine(
+          i,
+          QuoteCard_CA01.render(parseAttrs(span.attrsStr), span.bodyText, t),
+        )
+        i = span.next
+      } else {
+        i++
+      }
+      continue
+    }
+
+    // <sec-tag> — 小节标牌（gzh-design P0）
+    if (/^<sec-tag\b/.test(line)) {
+      const span = parseTagSpan(i, 'sec-tag')
+      if (span) {
+        html += withSourceLine(i, SecTag_CA01.render(parseAttrs(span.attrsStr), span.bodyText, t))
+        i = span.next
+      } else {
+        i++
+      }
+      continue
+    }
+
+    // <tip-card> — 提示 / 避坑卡片（gzh-design P0）
+    if (/^<tip-card\b/.test(line)) {
+      const span = parseTagSpan(i, 'tip-card')
+      if (span) {
+        html += withSourceLine(i, TipCard_CA01.render(parseAttrs(span.attrsStr), span.bodyText, t))
+        i = span.next
+      } else {
+        i++
+      }
+      continue
+    }
+
+    // <placeholder> — 素材占位框（gzh-design P0）
+    if (/^<placeholder\b/.test(line)) {
+      const span = parseTagSpan(i, 'placeholder')
+      if (span) {
+        html += withSourceLine(
+          i,
+          Placeholder_CA01.render(parseAttrs(span.attrsStr), span.bodyText, t),
+        )
+        i = span.next
+      } else {
+        i++
+      }
       continue
     }
 
@@ -1223,7 +1277,11 @@ export function parseMarkdown(
     // 围栏按长度配对，否则示范「四反引号包三反引号」时内层 ``` 会被当成闭合
     const fenceOpen = fenceOpenAt(line, false)
     if (fenceOpen) {
-      const rawLang = line.replace(/^`+/, '').trim()
+      const infoStr = line.replace(/^`+/, '').trim()
+      const firstTokenMatch = infoStr.match(/^([^\s]+)(?:\s+(.*))?$/)
+      const rawLang = firstTokenMatch ? firstTokenMatch[1] : ''
+      const metaStr = firstTokenMatch && firstTokenMatch[2] ? firstTokenMatch[2] : ''
+      const metaAttrs = metaStr ? parseAttrs(metaStr) : {}
       const hasLang = rawLang !== ''
       const lang = rawLang || 'text'
       const codeStartLine = i
@@ -1234,6 +1292,20 @@ export function parseMarkdown(
         i++
       }
       i++ // 跳过结尾的 ```
+
+      const useEnhancedCodeBlock =
+        'wrap' in metaAttrs ||
+        'max-height' in metaAttrs ||
+        'theme' in metaAttrs ||
+        'title' in metaAttrs ||
+        'color' in metaAttrs
+      if (useEnhancedCodeBlock) {
+        html += withSourceLine(
+          codeStartLine,
+          CodeBlock_CA01.render({ ...metaAttrs, lang }, codeLines.join('\n'), t),
+        )
+        continue
+      }
 
       let codeInner = ''
       for (const ln of codeLines) {
