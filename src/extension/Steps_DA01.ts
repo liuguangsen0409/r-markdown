@@ -1,52 +1,129 @@
+import { leaf, normalizePipe, withAlpha } from '@/utils/helpers'
 import type { ThemeColors } from '@/composables/useTheme'
-import { normalizePipe } from '@/utils/helpers'
-import { DEFAULT_THEME, esc, inlineFormat, leaf, themePalette } from './_utils'
+
+/**
+ * Steps_DA01 - 步骤流（默认A型01号样式）
+ *
+ * 编辑器语法：
+ *   <steps label="HOW IT WORKS" title="标题" hint="提示文字" active="2" color="#e74c3c">
+ *   - 步骤名称 | 步骤描述
+ *   - 步骤名称 | 步骤描述
+ *   </steps>
+ *
+ * 属性：
+ *   label     - 顶部标签（如：HOW IT WORKS）
+ *   title     - 标题
+ *   hint      - 提示文字
+ *   active    - 当前激活步骤（从1开始）
+ *   color     - 自定义颜色（默认使用主题色）
+ *   （竖向布局请使用 type="DA02"）
+ */
 
 export const Steps_DA01 = {
-  render(attrs: Record<string, string> = {}, body = '', t: ThemeColors = DEFAULT_THEME): string {
-    const items = normalizePipe(body || '')
-      .replace(/\r\n?/g, '\n')
+  id: 'Steps_DA01',
+  name: '步骤流',
+  tag: 'steps',
+  attrs: [
+    {
+      key: 'label',
+      label: '顶部标签',
+      required: false,
+      default: '',
+      description: '顶部标签，如 HOW IT WORKS',
+    },
+    { key: 'title', label: '标题', required: false, default: '', description: '主标题文字' },
+    {
+      key: 'hint',
+      label: '提示文字',
+      required: false,
+      default: '',
+      description: '底部提示文字，如「左右滑动查看」',
+    },
+    {
+      key: 'active',
+      label: '当前步骤（1/2/3）',
+      required: false,
+      default: '1',
+      description: '当前高亮的步骤序号，填 1 / 2 / 3',
+    },
+    {
+      key: 'color',
+      label: '自定义颜色',
+      required: false,
+      default: '',
+      description: '自定义颜色，填入 CSS 颜色值覆盖默认主题色，使用颜色单词或十六进制颜色值',
+    },
+    {
+      key: 'direction',
+      label: '布局方向（horizontal/vertical）',
+      required: false,
+      default: 'horizontal',
+      options: ['horizontal', 'vertical'],
+    },
+  ],
+  example: `<steps label="HOW IT WORKS" title="安装好之后怎么跑起来" hint="左右滑动查看" active="2">
+- 输入 | 往知识库里喂东西
+- 管理 | 让知识库有序运转
+- 输出 | 从知识库取素材做东西
+</steps>`,
+
+  render(attrs: Record<string, string>, body: string, t: ThemeColors): string {
+    const active = parseInt(attrs.active || '1', 10)
+    const color = attrs.color || t.accent
+    // 解析步骤列表
+    const steps: { name: string; desc: string }[] = []
+    normalizePipe(body)
       .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => /^[-*+]\s+/.test(l))
-      .map((l) => {
-        const clean = l.replace(/^[-*+]\s+/, '')
-        const parts = clean.split('|').map((s) => s.trim())
-        return { title: parts[0] || '', desc: parts.slice(1).join(' | ') }
+      .forEach((line) => {
+        const m = line.trim().match(/^-\s*(.+)\s*\|\s*(.+)/)
+        if (m) steps.push({ name: m[1].trim(), desc: m[2].trim() })
       })
-    if (!items.length) return ''
 
-    const p = themePalette(t, attrs.color)
-    const label = (attrs.label || '').trim()
-    const title = (attrs.title || '').trim()
-    const hint = (attrs.hint || '').trim()
-    const activeIdx = Math.max(1, parseInt(attrs.active || '1', 10) || 1)
-    const direction = (attrs.direction || 'horizontal').trim().toLowerCase()
+    let html = `<section style="margin:24px 0px;padding:20px;background:rgb(250,251,254);border-radius:12px;border:1px solid rgb(238,238,238)">`
+    if (attrs.label)
+      html += `<p style="margin:0px 0px 4px;font-size:10px;color:rgb(153,153,153);letter-spacing:2px;font-weight:700">${leaf(attrs.label)}</p>`
+    if (attrs.title)
+      html += `<p style="margin:0px 0px 4px;font-size:18px;font-weight:800;color:rgb(26,26,26)">${leaf(attrs.title)}</p>`
+    if (attrs.hint)
+      html += `<p style="margin:0px 0px 16px;font-size:12px;color:rgb(153,153,153)">${leaf(attrs.hint)}</p>`
 
-    const headerHtml =
-      label || title
-        ? `<section style="margin-bottom:14px">${label ? `<p style="margin:0 0 4px;font-size:10.5px;font-weight:700;letter-spacing:1.4px;color:${p.accent}">${leaf(esc(label))}</p>` : ''}${title ? `<p style="margin:0;font-size:16.5px;font-weight:800;color:#111827;line-height:1.4">${leaf(esc(title))}</p>` : ''}</section>`
-        : ''
+    const isVertical = (attrs.direction || 'horizontal') === 'vertical'
 
-    if (direction === 'vertical') {
-      const rowsHtml = items
-        .map((it, idx) => {
-          const isActive = idx + 1 === activeIdx
-          const num = String(idx + 1).padStart(2, '0')
-          return `<section style="display:flex;gap:12px;align-items:flex-start;margin-bottom:${idx < items.length - 1 ? '12px' : '0'}"><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;flex-shrink:0;background:${isActive ? p.accent : p.light};color:${isActive ? '#ffffff' : p.accent};border:1px solid ${isActive ? p.accent : p.border};font-size:12px;font-weight:800">${leaf(num)}</span><section style="flex:1;min-width:0;padding:10px 14px;border-radius:10px;background:${isActive ? p.light : '#f8fafc'};border:1px solid ${isActive ? p.border : '#e2e8f0'}"><p style="margin:0;font-size:14.5px;font-weight:700;color:#111827">${inlineFormat(it.title, t)}</p>${it.desc ? `<p style="margin:4px 0 0;font-size:13px;color:#475569;line-height:1.6">${inlineFormat(it.desc, t)}</p>` : ''}</section></section>`
-        })
-        .join('')
-      return `<section style="margin:22px 0;padding:18px;border-radius:14px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,0.04)">${headerHtml}${rowsHtml}</section>`
+    if (isVertical) {
+      // 竖向布局（table 兼容 html2canvas）
+      steps.forEach((s, idx) => {
+        const isActive = idx + 1 === active
+        const borderWidth = isActive ? '2px' : '1px'
+        const borderColor = isActive ? color : 'rgb(238,238,238)'
+        const bgColor = isActive ? withAlpha(color) : 'rgb(255,255,255)'
+        const mb = idx < steps.length - 1 ? 'margin-bottom:12px;' : ''
+        html += `<section style="${mb}padding:16px;background:${bgColor};border-radius:10px;border:${borderWidth} solid ${borderColor}">`
+        html += `<section style="display:inline-block;vertical-align:top;width:32px;margin-right:12px"><section style="width:32px;height:32px;border-radius:50%;background:${isActive ? color : 'rgb(238,238,238)'};text-align:center;line-height:32px"><span style="font-size:14px;font-weight:900;color:${isActive ? '#fff' : 'rgb(153,153,153)'}">${leaf(idx + 1)}</span></section></section>`
+        html += `<section style="display:inline-block;vertical-align:top;padding-top:4px">`
+        html += `<p style="margin:0px 0px 2px;font-size:14px;font-weight:700;color:rgb(51,65,85)">${leaf(s.name)}</p>`
+        html += `<p style="margin:0px;font-size:12px;color:rgb(153,153,153)">${leaf(s.desc)}</p>`
+        html += `</section>`
+        html += `</section>`
+      })
+    } else {
+      // 横向布局（table 兼容 html2canvas，支持横向滚动）
+      html += `<section style="overflow-x:auto;-webkit-overflow-scrolling:touch">`
+      html += `<table border="0" cellpadding="0" cellspacing="12" style="margin:0;border-collapse:separate;border-spacing:12px 0;border:none;min-width:${steps.length * 120}px"><tr>`
+      steps.forEach((s, idx) => {
+        const isActive = idx + 1 === active
+        const borderWidth = isActive ? '2px' : '1px'
+        const borderColor = isActive ? color : 'rgb(238,238,238)'
+        const bgColor = isActive ? withAlpha(color) : 'rgb(255,255,255)'
+        html += `<td style="vertical-align:top;padding:16px 12px;background:${bgColor};border-radius:10px;border:${borderWidth} solid ${borderColor};text-align:center;width:${Math.floor(100 / steps.length)}%">`
+        html += `<p style="margin:0px 0px 4px;font-size:20px;font-weight:900;color:${color}">${leaf(idx + 1)}</p>`
+        html += `<p style="margin:0px 0px 2px;font-size:13px;font-weight:700;color:rgb(51,65,85)">${leaf(s.name)}</p>`
+        html += `<p style="margin:0px;font-size:11px;color:rgb(153,153,153)">${leaf(s.desc)}</p>`
+        html += `</td>`
+      })
+      html += `</tr></table></section>`
     }
 
-    const cardsHtml = items
-      .map((it, idx) => {
-        const isActive = idx + 1 === activeIdx
-        const num = String(idx + 1).padStart(2, '0')
-        return `<section style="display:inline-block;vertical-align:top;width:168px;white-space:normal;padding:14px;border-radius:10px;margin-right:${idx < items.length - 1 ? '10px' : '0'};background:${isActive ? p.light : '#f8fafc'};border:1px solid ${isActive ? p.accent : '#e2e8f0'}"><p style="margin:0 0 8px"><span style="display:inline-block;padding:2px 8px;border-radius:999px;background:${isActive ? p.accent : '#e2e8f0'};color:${isActive ? '#ffffff' : '#475569'};font-size:11px;font-weight:800">${leaf(num)}</span></p><p style="margin:0 0 4px;font-size:14px;font-weight:700;color:#111827">${inlineFormat(it.title, t)}</p>${it.desc ? `<p style="margin:0;font-size:12.5px;color:#475569;line-height:1.55">${inlineFormat(it.desc, t)}</p>` : ''}</section>`
-      })
-      .join('')
-
-    return `<section style="margin:22px 0;padding:18px;border-radius:14px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,0.04)">${headerHtml}<section style="overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;padding-bottom:6px">${cardsHtml}</section>${hint ? `<p style="margin:8px 0 0;font-size:11.5px;color:#94a3b8;text-align:right">${leaf(esc(hint))}</p>` : ''}</section>`
+    html += `</section>`
+    return html
   },
 }

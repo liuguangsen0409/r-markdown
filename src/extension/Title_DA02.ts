@@ -1,66 +1,131 @@
+import { leaf } from '@/utils/helpers'
 import type { ThemeColors } from '@/composables/useTheme'
-import { DEFAULT_THEME, esc, leaf, resolveColor, themePalette } from './_utils'
 
+/**
+ * Title_DA02 - 标题卡片（默认A型02号样式）
+ *
+ * 编辑器语法：
+ *   <title badge="GUIDE" subtitle="副标题" chips="关键词1|关键词2">文章标题</title>
+ *
+ * 与 DA01 的区别：
+ *   阅读统计（预计阅读x分钟 共xx字）展示在 badge 后面，而非右侧独立区域
+ *
+ * 属性：
+ *   badge    - 分类标签（如：GUIDE、更新、教程）
+ *   subtitle - 副标题
+ *   chips    - 关键词标签，| 分隔
+ */
+
+// ── 样式常量 ──────────────────────────────────────────
+const S = {
+  card:
+    'margin:0px 0px 30px;box-shadow:rgba(15,23,42,0.05) 0px 10px 24px;' +
+    'border-radius:14px;border:1px solid rgba(229,231,235,0.9);' +
+    'overflow:hidden;background:linear-gradient(135deg,rgb(248,250,252) 0%,rgb(238,244,251) 100%)',
+  body: 'padding:20px;background:rgba(255,255,255,0.92)',
+  badgeRow: 'margin:0px 0px 10px;white-space:nowrap',
+  badge: (color: string) =>
+    `margin:0px;padding:0px;font-size:10px;color:${color};` +
+    'letter-spacing:2.4px;text-transform:uppercase;font-weight:800;white-space:nowrap',
+  stat:
+    'margin:0px 0px 0px 12px;display:inline-block;font-size:10px;color:rgb(148,163,184);' +
+    'font-weight:700;letter-spacing:0.3px;line-height:1;white-space:nowrap',
+  statNum: (color: string) => `font-size:12px;font-weight:900;color:${color}`,
+  title:
+    'margin:0px;font-size:28px;font-weight:900;color:rgb(17,24,39);' +
+    'line-height:1.2;letter-spacing:-0.5px;word-break:break-all',
+  subtitle:
+    'margin:0px;padding:10px 0px 0px;font-size:14px;color:rgb(71,85,105);' +
+    'line-height:1.7;font-weight:400',
+  chips: 'margin:0px;padding:10px 0px 0px;font-size:0px;line-height:1.8',
+  chip:
+    'display:inline-block;margin:0px 8px 0px 0px;font-size:10px;' +
+    'color:#576B95;font-weight:700;letter-spacing:0.02em;white-space:nowrap',
+}
+
+// ── 辅助函数 ──────────────────────────────────────────
+function countChars(raw: string): { chars: number; minutes: number } {
+  const text = raw
+    .replace(/<title[\s\S]*?<\/title>\s*/, '')
+    .replace(/[#*`>[\]!|_~=-]/g, '')
+    .replace(/\s+/g, '')
+  const chars = text.length
+  return { chars, minutes: Math.max(1, Math.ceil(chars / 400)) }
+}
+
+function renderChips(raw: string): string {
+  return raw
+    .split('|')
+    .map((c) => `<span style="${S.chip}">${leaf('#' + c.trim())}</span>`)
+    .join('')
+}
+
+// ── 组件定义 ──────────────────────────────────────────
 export const Title_DA02 = {
-  render(
-    attrs: Record<string, string> = {},
-    body = '',
-    t: ThemeColors = DEFAULT_THEME,
-    _fullMd?: string,
-  ): string {
-    const p = themePalette(t, attrs.color)
-    const styleMode = (attrs.style || '').trim().toLowerCase()
-    const badge = (attrs.badge || '').trim()
-    const subtitle = (attrs.subtitle || '').trim()
-    const avatar = (attrs.avatar || '').trim()
-    const chips = (attrs.chips || '')
-      .split('|')
-      .map((s) => s.trim())
-      .filter(Boolean)
-    const titleSize = attrs['title-size'] || '26px'
-    const titleWeight = attrs['title-weight'] || '900'
-    const titleColor = resolveColor(
-      attrs['title-color'],
-      styleMode === 'banner' ? '#ffffff' : '#111827',
-    )
-    const margin = attrs.margin || '0px 0px 28px'
-    const title = (body || '').trim()
+  id: 'Title_DA02',
+  name: '标题卡片',
+  tag: 'title',
+  attrs: [
+    {
+      key: 'type',
+      label: '样式类型',
+      required: false,
+      default: 'DA02',
+      options: ['DA01', 'DA02'],
+      description: '样式类型，DA01 与 DA02 视觉风格不同',
+    },
+    {
+      key: 'badge',
+      label: '标签',
+      required: false,
+      default: '',
+      description: '顶部标签，如 GUIDE / TUTORIAL',
+    },
+    {
+      key: 'subtitle',
+      label: '副标题',
+      required: false,
+      default: '',
+      description: '副标题或说明文字',
+    },
+    {
+      key: 'chips',
+      label: '关键词（|分隔）',
+      required: false,
+      default: '',
+      description: '关键词列表，用 | 分隔，每个关键词渲染为彩色标签',
+    },
+    {
+      key: 'color',
+      label: '自定义颜色',
+      required: false,
+      default: '',
+      description: '自定义颜色，填入 CSS 颜色值覆盖默认主题色，使用颜色单词或十六进制颜色值',
+    },
+  ],
+  example: `<title type="DA02" badge="UPDATE" subtitle="新增了段落标题、步骤流程、时间线等组件，优化了深色模式适配。" chips="新组件|深色模式|性能优化">v2.0 版本更新说明</title>`,
 
-    const renderChips = (onDark = false) =>
-      chips.length
-        ? `<section style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px">${chips
-            .map((c) =>
-              onDark
-                ? `<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,0.2);color:#ffffff;font-size:11.5px;font-weight:600">${leaf(esc(c))}</span>`
-                : `<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:${p.light};border:1px solid ${p.border};color:${p.accent};font-size:11.5px;font-weight:600">${leaf(esc(c))}</span>`,
-            )
-            .join('')}</section>`
-        : ''
+  render(attrs: Record<string, string>, body: string, t: ThemeColors, raw: string = ''): string {
+    const { chars, minutes } = countChars(raw)
+    const color = attrs.color || t.accent
 
-    if (styleMode === 'banner') {
-      return `<section style="margin:${esc(margin)};padding:26px 22px;border-radius:14px;background:linear-gradient(135deg,${p.accent} 0%,${p.dark} 100%);color:#ffffff;box-shadow:0 10px 28px ${p.soft}">${badge ? `<p style="margin:0 0 10px"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,0.22);color:#ffffff;font-size:11px;font-weight:700;letter-spacing:1.2px">${leaf(esc(badge))}</span></p>` : ''}<p style="margin:0;font-size:${esc(titleSize)};font-weight:${esc(titleWeight)};color:${titleColor};line-height:1.3">${leaf(esc(title))}</p>${subtitle ? `<p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.9);line-height:1.65">${leaf(esc(subtitle))}</p>` : ''}${renderChips(true)}</section>`
-    }
+    // badge 行：badge + 阅读统计
+    const badgeHtml = attrs.badge
+      ? `<span style="${S.badge(color)}">${leaf(attrs.badge)}</span>`
+      : ''
+    const statHtml = `<span style="${S.stat}">${leaf('预计阅读 ')}<span style="${S.statNum(color)}">${leaf(minutes)}</span>${leaf(` 分钟 · 共 ${chars} 字`)}</span>`
 
-    if (styleMode === 'float') {
-      return `<section style="margin:${esc(margin)};padding:20px 22px;border-radius:14px;background:#ffffff;border:1px solid ${p.border};box-shadow:0 6px 20px ${p.soft}">${badge ? `<p style="margin:0 0 10px"><span style="display:inline-block;padding:3px 12px;border-radius:999px;background:${p.accent};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:1px">${leaf(esc(badge))}</span></p>` : ''}<p style="margin:0;font-size:${esc(titleSize)};font-weight:${esc(titleWeight)};color:${titleColor};line-height:1.3">${leaf(esc(title))}</p>${subtitle ? `<p style="margin:8px 0 0;font-size:14px;color:#475569;line-height:1.65">${leaf(esc(subtitle))}</p>` : ''}${renderChips(false)}</section>`
-    }
-
-    if (styleMode === 'info') {
-      const iconHtml = avatar
-        ? `<img src="${esc(avatar)}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block">`
-        : `<section style="width:44px;height:44px;border-radius:50%;background:${p.accent};display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#ffffff;font-size:18px;font-weight:800">${leaf('📄')}</section>`
-      return `<section style="margin:${esc(margin)};padding:18px 20px;border-radius:12px;background:${p.light};border:1px solid ${p.border};display:flex;align-items:center;gap:14px">${iconHtml}<section style="flex:1;min-width:0">${badge ? `<p style="margin:0 0 4px;font-size:11px;font-weight:700;color:${p.accent};letter-spacing:1px">${leaf(esc(badge))}</p>` : ''}<p style="margin:0;font-size:20px;font-weight:${esc(titleWeight)};color:${titleColor};line-height:1.35">${leaf(esc(title))}</p>${subtitle ? `<p style="margin:4px 0 0;font-size:13px;color:#475569;line-height:1.55">${leaf(esc(subtitle))}</p>` : ''}</section></section>`
-    }
-
-    if (styleMode === 'highlight') {
-      return `<section style="margin:${esc(margin)};padding:18px 22px;border-left:5px solid ${p.accent};background:#f8fafc;border-radius:0 12px 12px 0">${badge ? `<p style="margin:0 0 8px;font-size:11px;font-weight:700;color:${p.accent};letter-spacing:1.2px">${leaf(esc(badge))}</p>` : ''}<p style="margin:0;font-size:${esc(titleSize)};font-weight:${esc(titleWeight)};color:${titleColor};line-height:1.3">${leaf(esc(title))}</p>${subtitle ? `<p style="margin:10px 0 0;font-size:14px;color:#475569;line-height:1.65">${leaf(esc(subtitle))}</p>` : ''}${renderChips(false)}</section>`
-    }
-
-    if (styleMode === 'gradient') {
-      return `<section style="margin:${esc(margin)};padding:24px 22px;border-radius:14px;background:linear-gradient(135deg,${p.light} 0%,#ffffff 60%,${p.soft} 100%);border:1px solid ${p.border}">${badge ? `<p style="margin:0 0 10px"><span style="display:inline-block;padding:2px 10px;border-radius:4px;background:${p.accent};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:1px">${leaf(esc(badge))}</span></p>` : ''}<p style="margin:0;font-size:${esc(titleSize)};font-weight:${esc(titleWeight)};color:${titleColor};line-height:1.3">${leaf(esc(title))}</p>${subtitle ? `<p style="margin:10px 0 0;font-size:14px;color:#475569;line-height:1.65">${leaf(esc(subtitle))}</p>` : ''}${renderChips(false)}</section>`
-    }
-
-    // 默认卡片
-    return `<section style="margin:${esc(margin)};padding:22px 20px;border-radius:14px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,0.05)">${badge ? `<p style="margin:0 0 10px"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background:${p.light};color:${p.accent};font-size:11px;font-weight:700;letter-spacing:1px">${leaf(esc(badge))}</span></p>` : ''}<p style="margin:0;font-size:${esc(titleSize)};font-weight:${esc(titleWeight)};color:${titleColor};line-height:1.3">${leaf(esc(title))}</p>${subtitle ? `<p style="margin:10px 0 0;font-size:14px;color:#475569;line-height:1.65">${leaf(esc(subtitle))}</p>` : ''}${renderChips(false)}</section>`
+    return `
+      <section style="${S.card}">
+        <section style="${S.body}">
+          <section style="${S.badgeRow}">
+            ${badgeHtml}
+            ${statHtml}
+          </section>
+          ${body ? `<p style="${S.title}">${leaf(body)}</p>` : ''}
+          ${attrs.subtitle ? `<p style="${S.subtitle}">${leaf(attrs.subtitle)}</p>` : ''}
+          ${attrs.chips ? `<section style="${S.chips}">${renderChips(attrs.chips)}</section>` : ''}
+        </section>
+      </section>`
   },
 }

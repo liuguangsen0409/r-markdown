@@ -1,15 +1,35 @@
+import { inlineFormat } from '@/utils/inlineFormat'
 import type { ThemeColors } from '@/composables/useTheme'
-import { DEFAULT_THEME, inlineFormat, resolveColor, themePalette } from './_utils'
+
+/**
+ * Statement_DA01 - 居中强调语（默认A型01号样式）
+ *
+ * 编辑器语法：
+ *   <statement>这是一段居中的强调文字。</statement>
+ *
+ * 属性：
+ *   color - 文字颜色（可选，默认 rgb(51,65,85)）
+ *
+ * body 内容居中显示，字号较大加粗，适合金句或核心观点。
+ */
 
 export const Statement_DA01 = {
-  render(attrs: Record<string, string> = {}, body = '', t: ThemeColors = DEFAULT_THEME): string {
-    const p = themePalette(t, attrs.color)
-    const textColor = attrs.color ? resolveColor(attrs.color, '#334155') : '#334155'
-    const divider = attrs.divider === 'true'
-    const line = divider
-      ? `<section style="width:36px;height:2px;background:${p.accent};margin:12px auto;font-size:0;line-height:0"><span leaf=""><br></span></section>`
-      : ''
+  id: 'Statement_DA01',
+  name: '居中强调语',
+  tag: 'statement',
+  attrs: [
+    {
+      key: 'color',
+      label: '文字颜色',
+      required: false,
+      default: '',
+      description: '文字颜色，填入 CSS 颜色值，使用颜色单词或十六进制颜色值',
+    },
+  ],
+  example: `<statement>这是一段居中的强调文字，适合用来突出核心观点或结论。</statement>`,
 
-    return `<section style="margin:26px 12px;padding:${divider ? '14px 12px' : '16px 18px'};text-align:center">${line}<p style="margin:0;font-size:18px;font-weight:800;color:${textColor};line-height:1.6;letter-spacing:0.3px">${inlineFormat((body || '').trim(), t)}</p>${line}</section>`
+  render(attrs: Record<string, string>, body: string, t: ThemeColors): string {
+    const color = attrs.color || 'rgb(51,65,85)'
+    return `<section style="margin:20px 0px"><p style="text-align:center;font-size:18px;font-weight:700;color:${color};line-height:1.6">${inlineFormat(body, t)}</p></section>`
   },
 }

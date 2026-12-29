@@ -1,47 +1,112 @@
+import { leaf } from '@/utils/helpers'
 import type { ThemeColors } from '@/composables/useTheme'
-import { DEFAULT_THEME, esc, leaf, themePalette } from './_utils'
 
-export type ReadingPathEntry = { num?: string; title?: string; subtitle?: string } | string
+/**
+ * Reading Path - 阅读路线导航
+ *
+ * 编辑器语法：
+ *   <reading-path></reading-path>
+ *
+ * 自动从文档的 h2 标题中提取章节列表，渲染为横向导航卡片。
+ * 需要在 markdownParser 中先收集 h2List，再传入 render。
+ */
 
+// ── 样式常量 ──────────────────────────────────────────
+const S = {
+  wrapper: 'margin:0px 0px 30px',
+  header:
+    'display:flex;align-items:flex-end;justify-content:space-between;' +
+    'padding-bottom:14px;gap:12px',
+  label:
+    'margin:0px;padding:0px 0px 6px;font-size:10px;color:rgb(100,116,139);' +
+    'text-transform:uppercase;letter-spacing:2.8px;font-weight:800;white-space:nowrap',
+  heading: 'margin:0px;font-size:16px;line-height:1.35;color:rgb(17,24,39);font-weight:800',
+  count: 'margin:0px;font-size:10px;color:rgb(148,163,184);white-space:nowrap',
+  track:
+    'padding:14px 12px 12px;border:1px solid rgb(229,231,235);border-radius:13px;' +
+    'background:linear-gradient(rgb(255,255,255) 0%,rgb(248,250,252) 100%);' +
+    'box-shadow:rgba(15,23,42,0.04) 0px 12px 30px;overflow-x:auto;white-space:nowrap;font-size:0px',
+  step: 'display:inline-flex;vertical-align:middle;align-items:center',
+  cell: 'display:inline-block;vertical-align:top;width:126px;white-space:normal;text-align:center',
+  numWrap: 'display:flex;justify-content:center;margin-bottom:10px',
+  num: (active: boolean, color: string) =>
+    `display:inline-flex;align-items:center;justify-content:center;` +
+    `width:34px;height:34px;border-radius:999px;` +
+    `background:${active ? color : 'rgb(255,255,255)'};` +
+    `color:${active ? 'rgb(255,255,255)' : 'rgb(17,24,39)'};` +
+    `border:1px solid ${active ? color : 'rgb(219,227,238)'};` +
+    'font-size:11px;font-weight:900;letter-spacing:1.2px;white-space:nowrap',
+  label_: (active: boolean) =>
+    'margin:0px;font-size:13px;line-height:1.55;' +
+    `color:${active ? 'rgb(17,24,39)' : 'rgb(31,41,55)'};` +
+    'font-weight:800;letter-spacing:0.05px;white-space:normal;word-break:break-all',
+  line:
+    'display:inline-block;vertical-align:middle;width:32px;height:1px;' +
+    'line-height:1px;margin:0px 8px;' +
+    'background:linear-gradient(90deg,rgba(148,163,184,0.35),rgba(148,163,184,0.85));' +
+    'color:transparent;overflow:hidden',
+}
+
+// ── 组件定义 ──────────────────────────────────────────
 export const ReadingPath_DA01 = {
+  id: 'ReadingPath_DA01',
+  name: '阅读路线',
+  tag: 'reading-path',
+  attrs: [],
+
   render(
-    attrs: Record<string, string> = {},
-    items: ReadingPathEntry[] | string = [],
-    t: ThemeColors = DEFAULT_THEME,
+    attrsOrList: Record<string, string> | { num: string; title: string; subtitle: string }[],
+    listOrTheme: { num: string; title: string; subtitle: string }[] | ThemeColors,
+    maybeTheme?: ThemeColors,
   ): string {
-    const p = themePalette(t, attrs.color)
-    const rawList: ReadingPathEntry[] = Array.isArray(items)
-      ? items
-      : String(items || '')
-          .split('\n')
-          .map((s) => s.replace(/^[-*]\s*/, '').trim())
-          .filter(Boolean)
+    const isNewSig = !Array.isArray(attrsOrList)
+    const attrs = isNewSig ? attrsOrList : {}
+    const pTitleList = (isNewSig ? listOrTheme : attrsOrList) as {
+      num: string
+      title: string
+      subtitle: string
+    }[]
+    const t = (isNewSig ? maybeTheme : listOrTheme) as ThemeColors
+    if (!pTitleList || pTitleList.length <= 1) return ''
 
-    const list = rawList
-      .map((entry, idx) => {
-        if (typeof entry === 'string') {
-          const text = entry.trim()
-          return text ? { num: String(idx + 1).padStart(2, '0'), title: text } : null
-        }
-        const title = (entry.title || '').trim()
-        if (!title) return null
-        return { num: (entry.num || String(idx + 1).padStart(2, '0')).trim(), title }
-      })
-      .filter((x): x is { num: string; title: string } => x !== null)
+    const wrapperStyle = attrs.margin ? `margin:${attrs.margin}` : S.wrapper
 
-    if (!list.length) return ''
-
-    const margin = attrs.margin || '20px 0'
-    const stepsHtml = list
+    const steps = pTitleList
       .map((item, idx) => {
-        const arrow =
-          idx < list.length - 1
-            ? `<span style="color:${p.mid};font-size:12px;margin:0 2px">${leaf('→')}</span>`
-            : ''
-        return `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#ffffff;border:1px solid ${p.border};font-size:12px;color:#334155;font-weight:600"><span style="color:${p.accent};font-weight:800">${leaf(esc(item.num))}</span><span>${leaf(esc(item.title))}</span></span>${arrow}`
+        const label = item.title
+          .replace(/::.*/, '')
+          .trim()
+          .replace(/^\d+\s*/, '')
+        const num = item.num || String(idx + 1).padStart(2, '0')
+        const active = idx === 0
+        const connector =
+          idx < pTitleList.length - 1 ? `<span style="${S.line}">${leaf('-')}</span>` : ''
+
+        return `
+        <section style="${S.step}">
+          <section style="${S.cell}">
+            <section style="${S.numWrap}">
+              <span style="${S.num(active, t.accent)}">${leaf(num)}</span>
+            </section>
+            <p style="${S.label_(active)}">${leaf(label)}</p>
+          </section>
+          ${connector}
+        </section>`
       })
       .join('')
 
-    return `<section style="margin:${esc(margin)};padding:14px 16px;border-radius:12px;background:${p.light};border:1px solid ${p.border}"><p style="margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:1.4px;color:${p.accent}">${leaf('READING PATH · 阅读路线')}</p><section style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">${stepsHtml}</section></section>`
+    return `
+      <section style="${wrapperStyle}"><section>
+        <section style="${S.header}">
+          <section style="flex-shrink:0">
+            <p style="${S.label}">${leaf('READING PATH')}</p>
+            <p style="${S.heading}">${leaf('阅读路线')}</p>
+          </section>
+          <p style="${S.count}">${leaf(pTitleList.length + ' 个章节')}</p>
+        </section>
+        <section style="${S.track}">
+          ${steps}
+        </section>
+      </section></section>`
   },
 }
